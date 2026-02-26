@@ -1,0 +1,9 @@
+{
+"name": "Birthday Universe",
+"short_name": "Birthday",
+"start_url": "index.html",
+"display": "standalone",
+"background_color": "#ff6fa5",
+"theme_color": "#ff3e9e",
+"icons": []
+}

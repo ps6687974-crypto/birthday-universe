@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Birthday Universe 🎂</title>
+
+<link rel="manifest" href="manifest.json">
+
+<style>
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+text-align:center;
+background:linear-gradient(135deg,#ff6fa5,#ffc1e3);
+overflow-x:hidden;
+transition:1s;
+}
+
+.form-box{
+background:white;
+padding:25px;
+border-radius:25px;
+max-width:350px;
+margin:30px auto;
+box-shadow:0 15px 30px rgba(0,0,0,0.2);
+}
+
+input,textarea{
+width:90%;
+padding:10px;
+margin:8px;
+border-radius:12px;
+border:1px solid pink;
+}
+
+button{
+background:#ff3e9e;
+color:white;
+padding:10px 20px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+}
+
+.party{display:none;padding:20px;}
+
+.letter{
+background:white;
+padding:20px;
+border-radius:20px;
+max-width:400px;
+margin:20px auto;
+}
+
+.cake{margin:30px auto;width:150px;position:relative;}
+.layer{height:50px;background:#ff69b4;border-radius:15px;}
+.icing{height:20px;background:white;border-radius:15px 15px 0 0;}
+.candle{width:10px;height:40px;background:white;margin:auto;position:relative;top:-20px;}
+.flame{
+width:15px;height:20px;background:orange;
+border-radius:50%;position:absolute;top:-20px;left:-2px;
+animation:flicker 0.3s infinite alternate;
+}
+@keyframes flicker{from{transform:scale(1);}to{transform:scale(1.2);}}
+
+/* Fireworks */
+.firework{
+position:fixed;
+width:5px;height:5px;
+background:yellow;
+border-radius:50%;
+animation:explode 1s ease-out forwards;
+}
+@keyframes explode{
+0%{transform:scale(1);opacity:1;}
+100%{transform:scale(10);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="form-box">
+<h2>🎂 Next Level Birthday 🎂</h2>
+
+<input type="text" id="name" placeholder="Name">
+<input type="date" id="date">
+<textarea id="customLetter" placeholder="Write your custom love letter here 💌"></textarea>
+
+<button onclick="startParty()">Start Celebration 🎉</button>
+</div>
+
+<div class="party" id="party">
+<h1 id="title"></h1>
+
+<div class="letter" id="letter"></div>
+
+<div class="cake">
+<div class="candle">
+<div class="flame" id="flame"></div>
+</div>
+<div class="icing"></div>
+<div class="layer"></div>
+</div>
+
+<button onclick="enableMic()">Blow Candle Using Mic 🎤</button>
+
+</div>
+
+<script>
+
+// Start Party
+function startParty(){
+let name=nameInput.value;
+let date=dateInput.value;
+let custom=customLetter.value;
+
+if(name==""||date==""){alert("Fill details");return;}
+
+document.querySelector(".form-box").style.display="none";
+party.style.display="block";
+
+title.innerHTML="🎉 Happy Birthday "+name+" 🎉";
+
+letter.innerHTML=custom!=""?custom:
+"Dear "+name+",<br><br>May your life sparkle brighter than fireworks 🎆 and your love grow stronger every day 💖.";
+}
+
+// Fireworks
+function fireworks(){
+for(let i=0;i<15;i++){
+let f=document.createElement("div");
+f.className="firework";
+f.style.left=Math.random()*100+"vw";
+f.style.top=Math.random()*100+"vh";
+f.style.backgroundColor=
+["#ff4fa3","#ffd700","#ffffff","#00ffff"][Math.floor(Math.random()*4)];
+document.body.appendChild(f);
+setTimeout(()=>f.remove(),1000);
+}
+}
+
+// Microphone Blow Detection
+async function enableMic(){
+try{
+const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+const audioContext=new AudioContext();
+const mic=audioContext.createMediaStreamSource(stream);
+const analyser=audioContext.createAnalyser();
+mic.connect(analyser);
+
+const data=new Uint8Array(analyser.frequencyBinCount);
+
+function detect(){
+analyser.getByteFrequencyData(data);
+let volume=data.reduce((a,b)=>a+b)/data.length;
+
+if(volume>60){
+flame.style.display="none";
+fireworks();
+alert("Wish Granted 🌟");
+stream.getTracks().forEach(track=>track.stop());
+return;
+}
+requestAnimationFrame(detect);
+}
+detect();
+
+}catch(e){
+alert("Microphone not allowed 🎤");
+}
+}
+
+// PWA Service Worker
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('sw.js');
+}
+
+</script>
+
+</body>
+</html>
